@@ -8,11 +8,6 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
-        }
-    </style>
 </head>
 <body>
     <div id="root"></div>
@@ -22,77 +17,14 @@
         const App = () => {
           const [selectedLetters, setSelectedLetters] = useState([]);
           const [currentWord, setCurrentWord] = useState('');
-          const [isPlaying, setIsPlaying] = useState(false);
-          const [audioElements, setAudioElements] = useState({});
-          const [loaded, setLoaded] = useState(false);
 
-          // 音频文件配置
-          const AUDIO_PREFIX = 'https://raw.githubusercontent.com/lichong-123-wangyu/Phonics-/main/';
-          const YOUDAO_AUDIO_URL = 'https://dict.youdao.com/dictvoice?audio=';
-          const alphabet = [
-            'a', 'b', 'c', 'd', 'e', 'f', 'g',
-            'h', 'i', 'j', 'k', 'l', 'm', 'n',
-            'o', 'p', 'q', 'r', 's', 't', 'u',
-            'v', 'w', 'x', 'y', 'z'
-          ];
-
-          // 预加载音频文件
-          useEffect(() => {
-            const loadAudioFiles = async () => {
-              const audioMap = {};
-              
-              for (let letter of alphabet) {
-                try {
-                  const url = `${AUDIO_PREFIX}${letter}.mp3`;
-                  const audio = new Audio(url);
-                  audio.preload = 'auto';
-                  audioMap[letter] = audio;
-                } catch (e) {
-                  console.log(`Could not load audio for ${letter}:`, e);
-                }
-              }
-              
-              setAudioElements(audioMap);
-              setLoaded(true);
-            };
-            
-            loadAudioFiles();
-          }, []);
+          const alphabet = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
 
           const handleLetterClick = (letter) => {
             if (selectedLetters.length < 3) {
               setSelectedLetters([...selectedLetters, letter]);
               setCurrentWord(prev => prev + letter);
-              playLetterSound(letter);
             }
-          };
-
-          const handleLetterHover = (letter) => {
-            playLetterSound(letter);
-          };
-
-          const handleDragStart = (e, letter) => {
-            e.dataTransfer.setData('text/plain', letter);
-          };
-
-          const handleDrop = (e, index) => {
-            e.preventDefault();
-            const letter = e.dataTransfer.getData('text/plain');
-            if (selectedLetters.length < 3 && !selectedLetters.includes(letter)) {
-              const newSelected = [...selectedLetters];
-              newSelected[index] = letter;
-              setSelectedLetters(newSelected);
-              setCurrentWord(prev => {
-                const letters = prev.split('');
-                letters[index] = letter;
-                return letters.join('');
-              });
-              playLetterSound(letter);
-            }
-          };
-
-          const handleDragOver = (e) => {
-            e.preventDefault();
           };
 
           const clearAll = () => {
@@ -109,53 +41,10 @@
             }
           };
 
-          const playLetterSound = (letter) => {
-            if (audioElements[letter]) {
-              // 停止任何正在播放的音频
-              Object.values(audioElements).forEach(audio => {
-                if (!audio.paused) {
-                  audio.pause();
-                  audio.currentTime = 0;
-                }
-              });
-              
-              // 播放指定字母的音频
-              audioElements[letter].currentTime = 0;
-              audioElements[letter].play().catch(error => {
-                console.error("播放音频时出错:", error);
-              });
-            }
-          };
-
-          const playWordSound = () => {
-            if (currentWord.length > 0) {
-              setIsPlaying(true);
-              
-              // 使用有道词典API播放单词发音
-              const wordAudio = new Audio(`${YOUDAO_AUDIO_URL}${currentWord}&type=2`);
-              wordAudio.play().catch(error => {
-                console.error("播放单词音频时出错:", error);
-                // 如果有道API失败，回退到浏览器TTS
-                const utterance = new SpeechSynthesisUtterance(currentWord);
-                utterance.rate = 1;
-                utterance.pitch = 1;
-                utterance.volume = 0.8;
-                utterance.lang = 'en-GB';
-                speechSynthesis.speak(utterance);
-              });
-              
-              wordAudio.onended = () => {
-                setTimeout(() => setIsPlaying(false), 200);
-              };
-            }
-          };
-
-          // 判断是否为元音字母
           const isVowel = (letter) => {
             return ['a', 'e', 'i', 'o', 'u'].includes(letter.toLowerCase());
           };
 
-          // 获取字母对应的英式IPA音标
           const getLetterSound = (letter) => {
             const soundMap = {
               'a': '/æ/', 'b': '/b/', 'c': '/k/', 'd': '/d/', 'e': '/e/', 'f': '/f/', 'g': '/ɡ/', 
@@ -167,98 +56,94 @@
           };
 
           return (
-            <div className="min-h-screen bg-gradient-to-b from-pink-100 to-yellow-100 p-2">
-              <div className="max-w-4xl mx-auto w-full">
-                {/* Header */}
-                <div className="text-center pt-6 pb-4">
-                  <h1 className="text-3xl sm:text-4xl font-bold text-purple-800 mb-2 drop-shadow">虫妈LTR自然拼读-CVC</h1>
-                  <div className="flex justify-center">
-                    <div className="w-12 sm:w-16 h-1 bg-gradient-to-r from-red-400 to-blue-400 rounded-full"></div>
+            <div style={{minHeight: '100vh', background: 'linear-gradient(to bottom, #fbcfe8, #fef9c3)', padding: '8px'}}>
+              <div style={{maxWidth: '800px', margin: '0 auto'}}>
+                <div style={{textAlign: 'center', padding: '20px 0'}}>
+                  <h1 style={{fontSize: '24px', fontWeight: 'bold', color: '#7e22ce', marginBottom: '8px'}}>虫妈LTR自然拼读-CVC</h1>
+                  <div style={{display: 'flex', justifyContent: 'center'}}>
+                    <div style={{width: '48px', height: '4px', background: 'linear-gradient(to right, #f87171, #60a5fa)', borderRadius: '9999px'}}></div>
                   </div>
                 </div>
 
-                {/* Word Building Area */}
-                <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg p-3 sm:p-4 mb-3 sm:mb-4 border border-purple-300">
-                  {/* Word Display Area - Top Section */}
-                  <div className="mb-3 sm:mb-4 p-3 bg-gradient-to-r from-blue-50 to-pink-50 rounded-lg sm:rounded-xl border border-dashed border-purple-300">
-                    <div className="flex justify-center space-x-2">
+                <div style={{background: 'white', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', padding: '12px', border: '2px solid #c084fc'}}>
+                  <div style={{marginBottom: '12px', padding: '12px', background: 'linear-gradient(to right, #dbeafe, #fce7f3)', borderRadius: '8px', border: '1px dashed #c084fc'}}>
+                    <div style={{display: 'flex', justifyContent: 'center', gap: '8px'}}>
                       {Array(3).fill().map((_, index) => (
                         <div
                           key={index}
-                          onDragOver={handleDragOver}
-                          onDrop={(e) => handleDrop(e, index)}
-                          className={`w-12 h-12 sm:w-16 sm:h-16 border-2 rounded-lg sm:rounded-xl flex items-center justify-center cursor-pointer transition-all duration-200 text-2xl sm:text-3xl font-bold shadow transform hover:scale-105 ${
-                            selectedLetters[index] 
-                              ? 'bg-white border-yellow-400 shadow-yellow-200' 
-                              : 'bg-gray-100 border-gray-300 hover:bg-gray-200'
-                          }`}
+                          style={{
+                            width: '48px', height: '48px', border: '2px solid #d1d5db', borderRadius: '8px',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            fontSize: '24px', fontWeight: 'bold', backgroundColor: selectedLetters[index] ? 'white' : '#f3f4f6',
+                            border: selectedLetters[index] ? '2px solid #fbbf24' : '2px solid #d1d5db'
+                          }}
                         >
                           {selectedLetters[index] || ''}
                         </div>
                       ))}
                     </div>
                     
-                    {/* Word Display and Play Button */}
                     {currentWord && (
-                      <div className="mt-3 flex items-center justify-center">
+                      <div style={{marginTop: '12px', display: 'flex', justifyContent: 'center'}}>
                         <button
-                          onClick={playWordSound}
-                          disabled={!currentWord || !loaded}
-                          className="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-1.5 sm:py-2 px-4 sm:px-6 rounded-full transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed shadow transform hover:scale-105 text-sm sm:text-base"
+                          onClick={() => {
+                            const utterance = new SpeechSynthesisUtterance(currentWord);
+                            utterance.lang = 'en-GB';
+                            speechSynthesis.speak(utterance);
+                          }}
+                          style={{
+                            background: 'linear-gradient(to right, #4ade80, #3b82f6)', color: 'white', fontWeight: 'bold',
+                            padding: '6px 16px', borderRadius: '9999px', border: 'none', cursor: 'pointer'
+                          }}
                         >
-                          {isPlaying ? (
-                            <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white"></div>
-                          ) : (
-                            <span className="flex items-center">
-                              发音
-                            </span>
-                          )}
+                          发音
                         </button>
                       </div>
                     )}
                   </div>
 
-                  {/* Control Buttons */}
-                  <div className="flex justify-center space-x-3 mb-3">
+                  <div style={{display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '12px'}}>
                     <button
                       onClick={backspace}
-                      className="bg-gradient-to-r from-yellow-400 to-orange-400 hover:from-yellow-500 hover:to-orange-500 text-white font-bold py-1.5 sm:py-2 px-3 sm:px-4 rounded-full transition-all duration-200 flex items-center shadow transform hover:scale-105 text-xs sm:text-sm"
+                      style={{
+                        background: 'linear-gradient(to right, #fbbf24, #f97316)', color: 'white', fontWeight: 'bold',
+                        padding: '6px 12px', borderRadius: '9999px', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center'
+                      }}
                     >
-                      <span className="mr-1 text-base">←</span> 删除
+                      <span style={{marginRight: '4px'}}>←</span> 删除
                     </button>
                     <button
                       onClick={clearAll}
-                      className="bg-gradient-to-r from-red-400 to-pink-400 hover:from-red-500 hover:to-pink-500 text-white font-bold py-1.5 sm:py-2 px-3 sm:px-4 rounded-full transition-all duration-200 flex items-center shadow transform hover:scale-105 text-xs sm:text-sm"
+                      style={{
+                        background: 'linear-gradient(to right, #ef4444, #ec4899)', color: 'white', fontWeight: 'bold',
+                        padding: '6px 12px', borderRadius: '9999px', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center'
+                      }}
                     >
-                      <span className="mr-1 text-base">↻</span> 清空
+                      <span style={{marginRight: '4px'}}>↻</span> 清空
                     </button>
                   </div>
 
-                  {/* Alphabet Grid */}
-                  <div className="grid grid-cols-7 gap-1">
+                  <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px'}}>
                     {alphabet.map((letter) => (
                       <div
                         key={letter}
                         onClick={() => handleLetterClick(letter)}
-                        onMouseEnter={() => handleLetterHover(letter)}
-                        onDragStart={(e) => handleDragStart(e, letter)}
-                        draggable
-                        className={`${
-                          isVowel(letter) 
-                            ? 'bg-gradient-to-br from-red-400 to-red-500 hover:from-red-500 hover:to-red-600' 
-                            : 'bg-gradient-to-br from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600'
-                        } text-white font-bold p-1.5 sm:p-2 rounded-lg border border-white shadow cursor-pointer transition-all duration-200 transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center text-xl sm:text-2xl shadow-sm`}
+                        style={{
+                          background: isVowel(letter) ? 'linear-gradient(to bottom right, #f87171, #ef4444)' : 'linear-gradient(to bottom right, #38bdf8, #0ea5e9)',
+                          color: 'white', fontWeight: 'bold', padding: '6px', borderRadius: '8px', border: '1px solid white',
+                          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', cursor: 'pointer', display: 'flex',
+                          flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: '18px'
+                        }}
                       >
-                        <span className="text-xl sm:text-2xl">{letter}</span>
-                        <span className="text-xs mt-0.5">{getLetterSound(letter)}</span>
+                        <span style={{fontSize: '18px'}}>{letter}</span>
+                        <span style={{fontSize: '12px', marginTop: '2px'}}>{getLetterSound(letter)}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Footer */}
-                <div className="text-center text-purple-700 pb-4">
-                  <p className="font-bold text-xs sm:text-sm">© 2025 虫妈LTR自然拼读-CVC</p>
+                <div style={{textAlign: 'center', color: '#7e22ce', padding: '16px 0'}}>
+                  <p style={{fontWeight: 'bold', fontSize: '14px'}}>© 2025 虫妈LTR自然拼读-CVC</p>
                 </div>
               </div>
             </div>
